@@ -1,219 +1,1161 @@
+
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>XP-Q90EC 藍牙連線診斷</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>五寮尖預購訂單列印工作台 v10.0 實證連線版</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#f4f6f5;color:#1c2b24;padding:16px 14px calc(24px + env(safe-area-inset-bottom))}
-h1{font-size:20px;margin:4px 0 6px}
-.sub{font-size:13px;color:#5b6b62;line-height:1.6}
-.card{background:#fff;border:1px solid #dfe7e2;border-radius:16px;padding:14px;margin:14px 0}
-.card h2{font-size:15px;margin:0 0 8px}
-ol{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.9}
-button{display:block;width:100%;min-height:52px;margin:10px 0;border:0;border-radius:14px;background:#14663f;color:#fff;font-size:16px;font-weight:700;padding:12px}
-button.alt{background:#fff;color:#14663f;border:2px solid #14663f}
-button:disabled{opacity:.45}
-#log{white-space:pre-wrap;word-break:break-all;background:#0f1f17;color:#b7f0cd;border-radius:14px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.6;min-height:220px;max-height:52vh;overflow:auto;-webkit-user-select:text;user-select:text}
-.row{display:flex;gap:10px}.row button{flex:1}
-.note{font-size:13px;color:#8a5a00;background:#fff6e0;border:1px solid #f0d48a;border-radius:12px;padding:10px;line-height:1.7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:#0f172a;color:#f1f5f9;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:50;background:rgba(30,41,59,.97);border-bottom:1px solid #334155;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:15px;margin:0;letter-spacing:.5px}
+header.sub{font-size:11px;color:#94a3b8;margin-top:2px}
+.badge{font-size:10px;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.45);padding:1px 6px;border-radius:6px;vertical-align:2px}
+#connBtn{border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.15);color:#fda4af;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:800;white-space:nowrap;min-height:40px}
+#connBtn.on{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.15);color:#6ee7b7}
+#connBtn.busy{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.15);color:#fcd34d}
+main{padding:12px;max-width:640px;margin:0 auto}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.card h2{font-size:14px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #334155}
+.amber{color:#fbbf24}.green{color:#34d399}.sky{color:#38bdf8}.muted{color:#94a3b8;font-size:11px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text],input[type=date],select{width:100%;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;font-size:14px;outline:none;min-height:42px}
+input:focus,select:focus{border-color:#f59e0b}
+label.lbl{display:block;font-size:12px;color:#cbd5e1;font-weight:700;margin:0 0 6px}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:800;color:#fff;background:#334155;min-height:46px;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.btn-amber{background:#d97706}.btn-green{background:#059669}.btn-sky{background:#0284c7}.btn-indigo{background:#4f46e5}.btn-rose{background:rgba(244,63,94,.15);color:#fda4af}
+.btn-block{width:100%}
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;border:1px solid #334155;background:#0f172a;color:#94a3b8;border-radius:12px;padding:9px 13px;font-size:13px;font-weight:700;min-height:40px}
+.pill.sel{background:#d97706;border-color:#fbbf24;color:#fff}
+.note-pill{border-radius:99px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qtybox{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px;text-align:center}
+.qtybox.t{font-size:12px;color:#94a3b8;font-weight:700}
+.stepper{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:6px}
+.stepper button{width:40px;height:40px;border-radius:99px;border:0;background:#334155;color:#fff;font-size:20px;font-weight:800}
+.stepper button.plus{background:#d97706}
+.stepper.n{font-size:24px;font-weight:800;min-width:34px}
+.group{background:#0f172a;border:1px solid #334155;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.group-head{background:rgba(51,65,85,.85);padding:10px 12px}
+.group-head.loc{font-size:15px;font-weight:800}
+.group-actions{display:flex;gap:8px;margin-top:8px}
+.group-actions.btn{flex:1;padding:10px 6px;font-size:13px;min-height:44px}
+.order{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #1e293b}
+.order input[type=checkbox],.group-head input[type=checkbox]{width:22px;height:22px;accent-color:#f59e0b;flex-shrink:0}
+.order.name{font-size:15px;font-weight:800}
+.order.meta{font-size:12px;color:#34d399;font-weight:700;margin-top:2px}
+.order.meta.d{color:#64748b;font-weight:400}
+.noteb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:rgba(245,158,11,.2);color:#fcd34d;font-size:11px;font-weight:800}
+.mini{border:0;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:800;background:#334155;color:#fff;min-height:38px}
+.mini.del{background:transparent;color:#fb7185}
+canvas{background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:100%;height:auto;image-rendering:pixelated}
+.canvaswrap{background:rgba(15,23,42,.9);border:1px solid #334155;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;overflow-x:auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(30,41,59,.97);border-top:1px solid #334155;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:#94a3b8;font-size:12px;font-weight:800;padding:8px 2px;border-radius:10px;min-height:48px}
+nav button.sel{color:#f59e0b;background:rgba(245,158,11,.12)}
+nav.ic{display:block;font-size:18px;margin-bottom:2px}
+#logConsole{background:#020617;border:1px solid #334155;border-radius:12px;padding:10px;height:240px;overflow-y:auto;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.6;color:#7dd3fc;white-space:pre-wrap;word-break:break-all}
+#logConsole.err{color:#fb7185}#logConsole.ok{color:#34d399}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.85);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.show{display:flex}
+.modal-box{background:#1e293b;border:1px solid #334155;border-radius:18px;width:100%;max-width:460px;max-height:92dvh;overflow-y:auto}
+.modal-head{background:#059669;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.modal-head button{background:none;border:0;color:#d1fae5;font-size:18px;font-weight:800;padding:4px 8px}
+.modal-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.modal-foot{padding:12px;border-top:1px solid #334155;display:flex;gap:10px}
+.modal-foot.btn{flex:1}
+.radio-row{display:flex;gap:16px;align-items:center;background:rgba(51,65,85,.5);border:1px solid #475569;border-radius:10px;padding:10px;font-size:13px}
+.radio-row input{width:20px;height:20px;accent-color:#10b981}
+input[type=range]{width:100%;accent-color:#0ea5e9;height:36px}
+.progresswrap{height:10px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:8px}
+#txBar{height:100%;width:0;background:#f59e0b;border-radius:99px;transition:width.2s}
+.warn{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.65;color:#fde68a;margin-bottom:12px}
+table.pick{width:100%;border-collapse:collapse;font-size:13px}
+table.pick th,table.pick td{padding:8px 6px;border-bottom:1px solid #334155;text-align:left}
+table.pick th{color:#94a3b8;font-size:11px}
+table.pick td.num,table.pick th.num{text-align:right;font-weight:800}
+.hidden{display:none!important}
+.empty{text-align:center;color:#64748b;font-size:13px;padding:26px 10px}
 </style>
 </head>
 <body>
-<h1>XP-Q90EC 藍牙連線診斷</h1>
-<div class="sub">58mm / 384 dots 熱感印表機・Bluefy 專用診斷頁（無個資，可公開）</div>
-<div class="card">
-<h2>測試前先確認</h2>
-<ol>
-<li>印表機電源打開、紙裝好，放在手機旁邊。</li>
-<li>iPhone「設定 → Bluefy → 藍牙」權限開啟。</li>
-<li>不要先在 iPhone 系統藍牙裡配對／連線印表機（會佔用，Bluefy 就連不上）；若已配對，請先「忘記此裝置」。</li>
-<li>此頁必須是 <b>HTTPS</b> 網址，且用 <b>Bluefy</b> 開啟（Safari 不支援 Web Bluetooth）。</li>
-<li>依序按下面按鈕；跳出裝置清單時選你的印表機（名稱含 Printer / XP）。</li>
-</ol>
-<div class="note">若三種策略的裝置清單都完全看不到印表機，可能是此印表機為傳統藍牙 SPP 而非 BLE，Web Bluetooth 掃不到——請把下方 log 複製或截圖回報。</div>
+<header>
+<div>
+<h1>五寮尖預購訂單列印 <span class="badge">v10.0 實證連線版</span></h1>
+<div class="sub"><span id="currentTabLabel">預購作業</span> · XP-Q90EC 58mm · GS v 0</div>
 </div>
+<button id="connBtn" onclick="connectPrinter()">🔴 未連線 · 點我連線</button>
+</header>
+
+<main>
+<!-- 分頁一：預購作業 -->
+<section id="tab-1">
+<div class="warn">📱 列印請把本頁上傳 <b>GitHub Pages（HTTPS）</b> 後，用 <b>Bluefy 直接開網址</b>。CodePen 預覽框連不到藍牙。連線會自動用名稱篩選找 Printer001。</div>
 <div class="card">
-<h2>逐步測試</h2>
-<button id="btnEnv">① 環境檢查</button>
-<button id="btnA">② Quick 快速配對：Printer/XP＋3 UUID</button>
-<button id="btnB">③ All 搜尋全部＋3 UUID</button>
-<button id="btnC">④ 保底：全部裝置（無服務清單）</button>
-<button id="btnAuto" class="alt">⑤ 自動依序嘗試 Quick→All→保底</button>
-<button id="btnTest" class="alt" disabled>⑥ 連上後：ASCII 測試列印</button>
-<button id="btnDisc" class="alt" disabled>斷線</button>
-</div>
-<div class="card">
-<h2>Log（可複製）</h2>
-<div id="log"></div>
+<h2 class="green">📥 串連試算表（匯入 GOTx）</h2>
 <div class="row">
-<button id="btnCopy" class="alt">複製 log</button>
-<button id="btnClear" class="alt">清除 log</button>
+<input type="text" id="sheetUrl" value="https://docs.google.com/spreadsheets/d/1GwHutB8D7KeuN5QuehL8Dt_Ed3G6rYzOzBIGCeWG8pc/edit?usp=sharing" style="flex:1;font-size:12px">
+<button class="btn btn-green" onclick="fetchGoogleSheetGOTx()" style="white-space:nowrap">匯入資料</button>
+</div>
+<div class="muted" style="margin-top:6px">自動同步站點與預購訂單（GOTx 工作表）</div>
+</div>
+
+<div class="card">
+<h2 class="amber">✍️ 手動登入外送／預購單</h2>
+<label class="lbl">1. 選擇或新增配送站點</label>
+<div class="row" style="margin-bottom:8px">
+<input type="text" id="newStationInput" placeholder="輸入新站點名稱..." style="flex:1">
+<button class="btn" onclick="addCustomStation()" style="white-space:nowrap;padding:10px 12px">+ 新增站點</button>
+</div>
+<div id="manualLocContainer" class="pills"></div>
+
+<div class="grid2" style="margin-top:10px">
+<div>
+<label class="lbl">2. 客戶姓名</label>
+<input type="text" id="manualName" placeholder="例如：王大明">
+<div class="pills" style="margin-top:8px">
+<button class="pill note-pill" onclick="setManualName('現場零售')">現場零售</button>
+<button class="pill note-pill" onclick="setManualName('散客')">散客</button>
+<button class="pill note-pill" onclick="setManualName('試飲客')">試飲客</button>
+<button class="pill note-pill" onclick="setManualName('農會客人')">農會客人</button>
 </div>
 </div>
+<div>
+<label class="lbl">配送／取貨日期</label>
+<input type="date" id="manualDate">
+</div>
+</div>
+
+<label class="lbl" style="margin-top:12px">3. 特殊備註（列印自動加，空白不印）</label>
+<div class="pills" id="notePills">
+<button class="pill note-pill sel" onclick="selectNotePill('',this)">空白</button>
+<button class="pill note-pill" onclick="selectNotePill('阿順通知',this)">阿順通知</button>
+<button class="pill note-pill" onclick="selectNotePill('記事本團購',this)">記事本團購</button>
+<button class="pill note-pill" onclick="selectNotePill('每週預購',this)">每週預購</button>
+</div>
+<input type="text" id="manualNote" placeholder="點上方快速帶入，或手動輸入備註" oninput="syncNotePillState()" style="margin-top:8px">
+
+<div class="grid2" style="margin-top:14px">
+<div class="qtybox"><div class="t">大瓶數量</div>
+<div class="stepper"><button onclick="changeQty('large',-1)">−</button><span class="n" id="qtyLarge">0</span><button class="plus" onclick="changeQty('large',1)">+</button></div>
+</div>
+<div class="qtybox"><div class="t">中瓶數量</div>
+<div class="stepper"><button onclick="changeQty('medium',-1)">−</button><span class="n" id="qtyMedium">0</span><button class="plus" onclick="changeQty('medium',1)">+</button></div>
+</div>
+</div>
+<button class="btn btn-amber btn-block" onclick="addManualOrder()" style="margin-top:14px">＋ 加入待印清單並同步雲端</button>
+</div>
+
+<div class="card">
+<div class="row" style="justify-content:space-between;border-bottom:1px solid #334155;padding-bottom:8px;margin-bottom:12px">
+<h2 style="border:0;margin:0;padding:0">📋 智慧待印清單（依站點分組）</h2>
+<button class="mini del" onclick="clearQueue()">清空全部</button>
+</div>
+<div id="queueSummary" class="muted" style="margin-bottom:10px"></div>
+<div id="queueListGrouped"><div class="empty">尚無資料，請匯入 GOTx 或手動新增</div></div>
+</div>
+</section>
+
+<!-- 分頁二：預覽設定 -->
+<section id="tab-2" class="hidden">
+<div class="card">
+<h2 class="sky">🎛️ 全域 1-Bit 點陣渲染設定（預覽即實印）</h2>
+<label class="lbl">列印字體風格</label>
+<select id="globalFontFamily" onchange="renderAllPreviews()">
+<option value='"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif' selected>現代黑體（蘋方／微軟正黑）</option>
+<option value='"PMingLiU","MingLiU","TW-Sung",serif'>傳統明體／宋體</option>
+</select>
+<label class="lbl" style="margin-top:12px">筆畫粗細／二值化閾值 <span id="thLabel" class="sky">185</span></label>
+<input type="range" id="globalThreshold" min="130" max="230" value="185" oninput="document.getElementById('thLabel').innerText=this.value;renderAllPreviews()">
+<div class="muted">調高＝筆畫越粗黑；調低＝筆畫較細</div>
+<div class="hidden">
+<select id="sPx1"><option value="24" selected></option></select><input type="checkbox" id="sBold1" checked>
+<select id="sPx2"><option value="52" selected></option></select><input type="checkbox" id="sBold2" checked>
+<select id="sPx3"><option value="34" selected></option></select><input type="checkbox" id="sBold3" checked>
+<select id="sPx4"><option value="26" selected></option></select><input type="checkbox" id="sBold4" checked>
+<select id="rPxTitle"><option value="26" selected></option></select><input type="checkbox" id="rBoldTitle" checked>
+<select id="rPxTotal"><option value="54" selected></option></select>
+<select id="rPxItem"><option value="24" selected></option></select>
+</div>
+</div>
+
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 class="amber" style="border:0">🏷️ 商品便貼預覽</h2>
+<button class="mini" style="background:#d97706" onclick="testPrintCurrentCanvas('previewCanvasSticker','測試商品便貼')">🖨️ 試印</button></div>
+<div class="canvaswrap"><canvas id="previewCanvasSticker" width="384" height="220"></canvas></div>
+</div>
+
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 class="green" style="border:0">🧾 站點預購出貨單預覽</h2>
+<button class="mini" style="background:#059669" onclick="testPrintCurrentCanvas('previewCanvasReceipt','測試簽收單樣張')">🖨️ 試印</button></div>
+<label class="lbl">「規格欄」X 軸起點 <span id="lblSpecX" class="green">155 px</span></label>
+<input type="range" id="rSpecX" min="110" max="240" value="155" oninput="document.getElementById('lblSpecX').innerText=this.value+' px';renderAllPreviews()">
+<div class="canvaswrap"><canvas id="previewCanvasReceipt" width="384" height="420"></canvas></div>
+</div>
+
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 class="sky" style="border:0">📝 臨時出貨單（手寫表格）預覽</h2>
+<button class="mini" style="background:#0284c7" onclick="testPrintCurrentCanvas('previewCanvasTempReceipt','測試臨時出貨單')">🖨️ 試印</button></div>
+<label class="lbl">手寫空格高度 <span id="lblTempRowH" class="sky">60 px</span></label>
+<input type="range" id="tempRowH" min="40" max="100" value="60" oninput="document.getElementById('lblTempRowH').innerText=this.value+' px';renderAllPreviews()">
+<div class="canvaswrap"><canvas id="previewCanvasTempReceipt" width="384" height="420"></canvas></div>
+</div>
+
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 class="amber" style="border:0">📏 空白試驗：字體與比例尺對照表</h2>
+<button class="mini" style="background:#f59e0b;color:#0f172a" onclick="testPrintCurrentCanvas('previewCanvasCalibration','空白試驗對照表')">🖨️ 列印</button></div>
+<div class="canvaswrap"><canvas id="previewCanvasCalibration" width="384" height="580"></canvas></div>
+</div>
+</section>
+
+<!-- 分頁三：配貨清單 -->
+<section id="tab-3" class="hidden">
+<div class="card">
+<h2>📦 配貨總清單（已勾選訂單）</h2>
+<div id="pickSummary"></div>
+<div id="pickTableWrap" style="margin-top:10px"></div>
+<button class="btn btn-amber btn-block" onclick="printPickingList()" style="margin-top:14px">🖨️ 列印配貨總清單</button>
+<div class="muted" style="margin-top:8px">依站點分組、含勾選框與各站小計，配貨時逐筆打勾。</div>
+</div>
+<div class="card">
+<h2>配貨清單印前預覽</h2>
+<div class="canvaswrap"><canvas id="previewCanvasPicking" width="384" height="300"></canvas></div>
+</div>
+</section>
+
+<!-- 分頁四：連線 -->
+<section id="tab-4" class="hidden">
+<div class="card">
+<h2>🖨️ 印表機連線（XP-Q90EC）</h2>
+<div class="warn">實測結論：Bluefy 上 <b>acceptAllDevices 會回錯誤 2</b>，必須用名稱篩選。下方按鈕已用實證寫法（Printer／XP 篩選＋3 UUID、FF02 優先、chunk 120）。請用 Bluefy 直接開 GitHub Pages HTTPS 網址，CodePen 預覽框連不到。</div>
+<button class="btn btn-indigo btn-block" onclick="connectPrinter()">🔹 連線印表機（快速配對 Printer001）</button>
+<div class="grid2" style="margin-top:10px">
+<button class="btn btn-sky" onclick="testPrintAscii()">🧪 ASCII 測試列印</button>
+<button class="btn btn-rose" onclick="disconnectPrinter()">中斷連線</button>
+</div>
+<div class="row" style="justify-content:space-between;margin-top:14px">
+<span class="muted">傳輸進度</span><span id="txProgressText" class="amber" style="font-size:12px;font-weight:800">待機中</span>
+</div>
+<div class="progresswrap"><div id="txBar"></div></div>
+</div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 style="border:0">通訊紀錄 Log</h2>
+<button class="mini" onclick="copyLog()">複製 log</button></div>
+<div id="logConsole"></div>
+</div>
+<div class="card">
+<h2>🌾 農民收據</h2>
+<div style="font-size:13px;line-height:1.7;color:#cbd5e1">農民收據請用「農民收據列印」頁（同一台 XP-Q90EC，連線寫法相同）。月結帳單與收據在 CRM 的「帳單列印／收據列印」。</div>
+</div>
+</section>
+</main>
+
+<nav>
+<button id="navBtn1" class="sel" onclick="switchTab(1,'預購作業')"><span class="ic">📝</span>預購作業</button>
+<button id="navBtn2" onclick="switchTab(2,'預覽設定')"><span class="ic">📏</span>預覽設定</button>
+<button id="navBtn3" onclick="switchTab(3,'配貨清單')"><span class="ic">📦</span>配貨清單</button>
+<button id="navBtn4" onclick="switchTab(4,'連線機台')"><span class="ic">🖨️</span>連線</button>
+</nav>
+
+<div id="receiptModal" class="modal">
+<div class="modal-box">
+<div class="modal-head"><span>🧾 列印</span><button onclick="closeReceiptModal()">✕</button></div>
+<div class="modal-body">
+<div class="radio-row">
+<label><input type="radio" name="receiptType" value="preorder" checked onchange="updateModalReceiptPreview()"> 預購出貨單</label>
+<label style="color:#fcd34d"><input type="radio" name="receiptType" value="temp" onchange="updateModalReceiptPreview()"> 臨時出貨單（表格）</label>
+</div>
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div>
+<div class="muted">配送站點：<span id="modalLoc" style="color:#fff;font-weight:800;font-size:14px"></span></div>
+<div id="modalTotals" class="green" style="font-weight:800;margin-top:4px"></div>
+</div>
+<div style="text-align:right">
+<input type="date" id="modalDate" onchange="updateModalReceiptPreview()" style="width:auto">
+<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:8px;justify-content:flex-end">
+<input type="checkbox" id="blankDateCheckbox" onchange="updateModalReceiptPreview()" style="width:20px;height:20px;accent-color:#f59e0b"> 日期空白（手寫）
+</label>
+</div>
+</div>
+<div class="canvaswrap">
+<div class="muted" style="margin-bottom:6px">以下即實際送印的整張點陣圖</div>
+<canvas id="modalReceiptCanvas" width="384" height="300"></canvas>
+</div>
+</div>
+<div class="modal-foot">
+<button class="btn" onclick="closeReceiptModal()">取消</button>
+<button id="btnConfirmPrintReceipt" class="btn btn-green" onclick="printStationReceiptRaster()">🖨️ 整張高速列印</button>
+</div>
+</div>
+</div>
+
 <script>
-"use strict";
+/* ===== 設定（正式版含雲端同步；預覽版為假資料） ===== */
+var firebaseConfig_xptre = {
+            apiKey: "AIzaSyB6D9vh6J2mdnjz2VXEVe99oi7oLF-irFo",
+            authDomain: "crm-ts-1225-001.firebaseapp.com",
+            databaseURL: "https://crm-ts-1225-001-default-rtdb.firebaseio.com",
+            projectId: "crm-ts-1225-001",
+            storageBucket: "crm-ts-1225-001.firebasestorage.app",
+            messagingSenderId: "925760221722",
+            appId: "1:925760221722:web:1aeda0b82f1f16b8dcd7a3"
+        };
+var IS_DEMO = false;
+var db_xptre = null;
+try{
+if(!IS_DEMO && typeof firebase!== "undefined" && firebaseConfig_xptre){
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig_xptre, "App_xptre");
+db_xptre = firebase.app("App_xptre").database();
+}
+}catch(e){ console.log(e);}
+
+/* ===== 狀態 ===== */
+var orderQueue = [];
+var currentReceiptLoc = "";
+var printedStickerIds = {}; /* 續印：已印便貼不重印 */
+var savedCustomLocs = [];
+try{ savedCustomLocs = JSON.parse(localStorage.getItem("wuliaojian_custom_locs") || "[]");}catch(e){}
+var stationList = Array.from(new Set([
+"土農-本會直銷站","土農-清水","土農-金城路小舖","土農-永豐",
+"三峽農會-本會","三峽農會-碧萃","三峽門市自取","其他"
+].concat(savedCustomLocs)));
+var selectedLoc = stationList[0];
+
+function $(id){ return document.getElementById(id);}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+function switchTab(n,label){
+[1,2,3,4].forEach(function(i){
+$("tab-"+i).classList.toggle("hidden", i!==n);
+$("navBtn"+i).classList.toggle("sel", i===n);
+});
+$("currentTabLabel").innerText = label;
+if(n===2) renderAllPreviews();
+if(n===3) renderPicking();
+window.scrollTo(0,0);
+}
+
+/* ===== 站點 / 表單 ===== */
+function updateManualLocRadios(force){
+if(force) selectedLoc = force;
+var locs = Array.from(new Set(stationList.concat(orderQueue.map(function(o){return o.loc;}))));
+if(locs.indexOf(selectedLoc)<0) selectedLoc = locs[0];
+$("manualLocContainer").innerHTML = locs.map(function(loc){
+return '<button class="pill'+(loc===selectedLoc?" sel":"")+'" onclick="pickLoc(\''+esc(loc).replace(/'/g,"\\'")+'\')">'+esc(loc)+'</button>';
+}).join("");
+}
+function pickLoc(loc){ selectedLoc = loc; updateManualLocRadios();}
+function addCustomStation(){
+var v = $("newStationInput").value.trim();
+if(!v) return alert("請輸入要新增的站點名稱！");
+if(stationList.indexOf(v)<0){
+stationList.unshift(v); savedCustomLocs.push(v);
+try{ localStorage.setItem("wuliaojian_custom_locs", JSON.stringify(savedCustomLocs));}catch(e){}
+}
+$("newStationInput").value = "";
+updateManualLocRadios(v);
+log("已新增並切換至配送站點："+v,"ok");
+}
+function setManualName(n){ $("manualName").value = n;}
+function selectNotePill(note,btn){
+$("manualNote").value = note;
+document.querySelectorAll("#notePills.note-pill").forEach(function(b){ b.classList.remove("sel");});
+if(btn) btn.classList.add("sel");
+}
+function syncNotePillState(){
+var v = $("manualNote").value.trim();
+var map = ["","阿順通知","記事本團購","每週預購"];
+document.querySelectorAll("#notePills.note-pill").forEach(function(b,i){
+b.classList.toggle("sel", map[i]===v);
+});
+}
+function changeQty(type,amt){
+var el = $(type==="large"? "qtyLarge": "qtyMedium");
+el.innerText = Math.max(0, parseInt(el.innerText,10)+amt);
+}
+function addManualOrder(){
+var name = $("manualName").value.trim() || "未填姓名";
+var note = $("manualNote").value.trim();
+var dateStr = $("manualDate").value || todayStr();
+var lQty = parseInt($("qtyLarge").innerText,10), mQty = parseInt($("qtyMedium").innerText,10);
+if(lQty===0 && mQty===0) return alert("請至少指定 1 瓶（大瓶或中瓶）！");
+var order = { id: Date.now().toString(), loc: selectedLoc, date: dateStr, name: name, lQty: lQty, mQty: mQty, note: note, selected: true};
+orderQueue.push(order);
+if(db_xptre){ try{ db_xptre.ref("manual_orders_xptre/"+order.id).set(order);}catch(e){}}
+$("manualName").value = "";
+selectNotePill("", document.querySelector("#notePills.note-pill"));
+$("qtyLarge").innerText = "0"; $("qtyMedium").innerText = "0";
+updateManualLocRadios(order.loc);
+renderQueueList();
+log("已新增訂單："+order.loc+" - "+name+" ("+lQty+"大 "+mQty+"中)","ok");
+}
+
+/* ===== GOTx 匯入 ===== */
+async function fetchGoogleSheetGOTx(){
+if(IS_DEMO){ alert("預覽版為假資料，不連雲端試算表。正式版可匯入 GOTx。"); return;}
+var url = $("sheetUrl").value;
+var match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+if(!match) return alert("無效的 Google 試算表網址");
+var gvizUrl = "https://docs.google.com/spreadsheets/d/"+match[1]+"/gviz/tq?tqx=out:csv&sheet=GOTx";
+log("正在從雲端匯入 GOTx 工作表...");
+try{
+var res = await fetch(gvizUrl);
+var rows = parseCsv(await res.text());
+var count = 0;
+for(var i=1;i<rows.length;i++){
+var r = rows[i];
+if(r.length<3 ||!r[2]) continue;
+orderQueue.push({
+id: Date.now().toString()+"_"+i,
+loc: r[0]||"未定", date: r[1]||todayStr(), name: r[2],
+lQty: parseInt(r[3],10)||0, mQty: parseInt(r[4],10)||0,
+note: r[5]||"", selected: true
+});
+count++;
+}
+updateManualLocRadios(); renderQueueList();
+log("✅ GOTx 匯入成功，共 "+count+" 筆","ok");
+alert("成功匯入 "+count+" 筆訂單！");
+}catch(e){
+log("匯入失敗: "+e.message,"err");
+alert("匯入失敗: "+e.message);
+}
+}
+function parseCsv(text){
+var rows=[],row=[],cur="",inQ=false;
+for(var i=0;i<text.length;i++){
+var c=text[i];
+if(inQ){
+if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else inQ=false;}
+else cur+=c;
+}else if(c==='"') inQ=true;
+else if(c===","){ row.push(cur.trim()); cur="";}
+else if(c==="\n"){ row.push(cur.trim()); rows.push(row); row=[]; cur="";}
+else if(c!=="\r") cur+=c;
+}
+if(cur!==""||row.length){ row.push(cur.trim()); rows.push(row);}
+return rows;
+}
+
+/* ===== 待印清單 ===== */
+function selectedOrders(){ return orderQueue.filter(function(o){return o.selected;});}
+function totalsOf(list){
+var L=0,M=0; list.forEach(function(o){L+=o.lQty;M+=o.mQty;});
+return {count:list.length, L:L, M:M};
+}
+function qtyStr(o){
+return [o.lQty>0?o.lQty+" 大瓶":"", o.mQty>0?o.mQty+" 中瓶":""].filter(Boolean).join(", ") || "0 瓶";
+}
+function renderQueueList(){
+var listEl = $("queueListGrouped");
+var t = totalsOf(selectedOrders());
+$("queueSummary").textContent = orderQueue.length
+? "共 "+orderQueue.length+" 筆 · 已勾選 "+t.count+" 筆 · 大瓶 "+t.L+" · 中瓶 "+t.M
+: "";
+if(!orderQueue.length){
+listEl.innerHTML = '<div class="empty">目前無資料，請匯入 GOTx 或手動輸入</div>';
+return;
+}
+var grouped = {};
+orderQueue.forEach(function(o){ (grouped[o.loc]=grouped[o.loc]||[]).push(o);});
+var html = "";
+Object.keys(grouped).forEach(function(loc){
+var orders = grouped[loc];
+var sel = orders.filter(function(o){return o.selected;});
+var st = totalsOf(sel);
+var allSel = sel.length===orders.length;
+html += '<div class="group"><div class="group-head">'
++ '<div class="row" style="justify-content:space-between"><span class="loc">'+esc(loc)+'</span>'
++ '<label class="row" style="font-size:12px;color:#cbd5e1"><input type="checkbox" '+(allSel?"checked":"")
++ ' onchange="toggleGroupSelection(\''+esc(loc).replace(/'/g,"\\'")+'\',this.checked)"> 全選本站 ('+orders.length+')</label></div>'
++ '<div class="amber" style="font-size:13px;font-weight:800;margin-top:6px">已選 '+st.count+' 筆 ｜ 總計：'+st.L+'大瓶 + '+st.M+'中瓶</div>'
++ '<div class="group-actions">'
++ '<button class="btn btn-amber" onclick="printGroupLabelsRaster(\''+esc(loc).replace(/'/g,"\\'")+'\')">🏷️ 印便貼 ('+st.count+'張)</button>'
++ '<button class="btn btn-green" onclick="openReceiptModal(\''+esc(loc).replace(/'/g,"\\'")+'\')">🧾 列印出貨單</button>'
++ '</div></div>';
+orders.forEach(function(o){
+html += '<div class="order">'
++ '<input type="checkbox" '+(o.selected?"checked":"")+' onchange="toggleSingleOrder(\''+o.id+'\',this.checked)">'
++ '<div style="flex:1;min-width:0"><div class="name">'+esc(o.name)
++ (o.note?'<span class="noteb"></span>':"")
++ (printedStickerIds[o.id]?'<span class="noteb" style="background:rgba(16,185,129,.2);color:#6ee7b7">已印便貼</span>':"")
++ '</div><div class="meta">'+qtyStr(o)+' <span class="d">'+esc(o.date)+'</span></div></div>'
++ '<button class="mini" onclick="printSingleStickerRaster(\''+o.id+'\')">單印</button>'
++ '<button class="mini del" onclick="removeSingleOrder(\''+o.id+'\')">刪除</button>'
++ '</div>';
+});
+html += "</div>";
+});
+listEl.innerHTML = html;
+}
+function toggleGroupSelection(loc,checked){
+orderQueue.forEach(function(o){ if(o.loc===loc) o.selected=checked;});
+renderQueueList();
+}
+function toggleSingleOrder(id,checked){
+var o = orderQueue.find(function(x){return x.id===id;});
+if(o) o.selected = checked;
+renderQueueList();
+}
+function removeSingleOrder(id){
+orderQueue = orderQueue.filter(function(o){return o.id!==id;});
+renderQueueList();
+}
+function clearQueue(){
+if(confirm("確定要清空目前清單中的所有名單嗎？")){
+orderQueue = []; printedStickerIds = {}; renderQueueList();
+}
+}
+</script>
+
+<script>
+/* ===== 繪圖核心（384 dots / GS v 0） ===== */
+function getGlobalPrintStyle(){
+function gv(id,def){ var el=$(id); return el?parseInt(el.value,10):def;}
+function gc(id,def){ var el=$(id); return el?el.checked:def;}
+return {
+fontFamily: $("globalFontFamily").value,
+threshold: gv("globalThreshold",185),
+sPx1:gv("sPx1",24), sBold1:gc("sBold1",true),
+sPx2:gv("sPx2",52), sBold2:gc("sBold2",true),
+sPx3:gv("sPx3",34), sBold3:gc("sBold3",true),
+sPx4:gv("sPx4",26), sBold4:gc("sBold4",true),
+rPxTitle:gv("rPxTitle",26), rBoldTitle:gc("rBoldTitle",true),
+rPxTotal:gv("rPxTotal",54), rPxItem:gv("rPxItem",24),
+rSpecX:gv("rSpecX",155), tempRowH:gv("tempRowH",60)
+};
+}
+function binarizeCanvas1Bit(canvas,threshold){
+var ctx = canvas.getContext("2d");
+var img = ctx.getImageData(0,0,canvas.width,canvas.height);
+var d = img.data;
+for(var i=0;i<d.length;i+=4){
+var lum = 0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+var v = (d[i+3]>128 && lum<threshold)? 0: 255;
+d[i]=d[i+1]=d[i+2]=v; d[i+3]=255;
+}
+ctx.putImageData(img,0,0);
+return canvas;
+}
+function fitFont(ctx,text,maxW,px,family,bold){
+var size = px;
+while(size>12){
+ctx.font = (bold?"bold ":"normal ")+size+"px "+family;
+if(ctx.measureText(text).width<=maxW) break;
+size -= 2;
+}
+return size;
+}
+
+function renderStickerToCanvas(cv,order){
+var st = getGlobalPrintStyle(), W = 384;
+var hasNote =!!(order.note && order.note.trim());
+var H = 16+st.sPx1+12+st.sPx2+12+st.sPx3+16 + (hasNote?st.sPx4+12:0);
+cv.width=W; cv.height=H;
+var ctx=cv.getContext("2d");
+ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#000"; ctx.textAlign="center"; ctx.textBaseline="top";
+var y=12;
+fitFont(ctx,order.loc+" "+order.date,W-8,st.sPx1,st.fontFamily,st.sBold1);
+ctx.fillText(order.loc+" "+order.date,W/2,y); y+=st.sPx1+12;
+fitFont(ctx,order.name,W-8,st.sPx2,st.fontFamily,st.sBold2);
+ctx.fillText(order.name,W/2,y); y+=st.sPx2+12;
+ctx.font=(st.sBold3?"bold ":"normal ")+st.sPx3+"px "+st.fontFamily;
+ctx.fillText(qtyStr(order),W/2,y); y+=st.sPx3+12;
+if(hasNote){
+fitFont(ctx,"",W-8,st.sPx4,st.fontFamily,st.sBold4);
+ctx.fillText("",W/2,y);
+}
+return binarizeCanvas1Bit(cv,st.threshold);
+}
+
+function renderStationReceiptToCanvas(cv,locName,fullDateStr,orders){
+var st=getGlobalPrintStyle(), W=384;
+var t=totalsOf(orders);
+var itemRowH=st.rPxItem+12;
+var totalLines=(t.L>0?1:0)+(t.M>0?1:0)||1;
+var H=16+(st.rPxTitle+16)+32+32+30+totalLines*(st.rPxTotal+10)+20+36+orders.length*itemRowH+24+110;
+cv.width=W; cv.height=H;
+var ctx=cv.getContext("2d");
+ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#000"; ctx.textBaseline="top";
+var y=14;
+ctx.textAlign="center";
+ctx.font=(st.rBoldTitle?"bold ":"normal ")+st.rPxTitle+"px "+st.fontFamily;
+ctx.fillText("五寮尖山羊乳 出貨簽收單",W/2,y); y+=st.rPxTitle+16;
+ctx.textAlign="left";
+ctx.font="bold 22px "+st.fontFamily;
+fitFont(ctx,"站點："+locName,W-12,22,st.fontFamily,true);
+ctx.fillText("站點："+locName,6,y); y+=32;
+ctx.font="bold 22px "+st.fontFamily;
+ctx.fillText("出貨日期："+fullDateStr,6,y); y+=32;
+ctx.fillText("共計：",6,y); y+=30;
+ctx.font="bold "+st.rPxTotal+"px "+st.fontFamily;
+if(t.L>0){ ctx.fillText("大羊奶: "+t.L,12,y); y+=st.rPxTotal+10;}
+if(t.M>0){ ctx.fillText("中羊奶: "+t.M,12,y); y+=st.rPxTotal+10;}
+if(t.L===0&&t.M===0){ ctx.fillText("總計: 0 瓶",12,y); y+=st.rPxTotal+10;}
+y+=4; ctx.fillRect(0,y,W,2); y+=10;
+ctx.font="bold "+st.rPxItem+"px "+st.fontFamily;
+ctx.fillText("客戶姓名",6,y);
+ctx.fillText("規格 / 備註",st.rSpecX,y);
+y+=st.rPxItem+10;
+ctx.fillRect(0,y-4,W,1);
+orders.forEach(function(o){
+var q=[o.lQty>0?o.lQty+"大":"",o.mQty>0?o.mQty+"中":""].filter(Boolean).join(",");
+var note=o.note?" ("+o.note+")":"";
+fitFont(ctx,o.name,st.rSpecX-12,st.rPxItem,st.fontFamily,true);
+ctx.fillText(o.name,6,y);
+fitFont(ctx,q+note,W-st.rSpecX-6,st.rPxItem,st.fontFamily,true);
+ctx.fillText(q+note,st.rSpecX,y);
+y+=itemRowH;
+});
+y+=4; ctx.fillRect(0,y,W,2); y+=14;
+ctx.font="bold 26px "+st.fontFamily;
+ctx.fillText("點收人(簽章)：",6,y);
+return binarizeCanvas1Bit(cv,st.threshold);
+}
+
+function renderTemporaryReceiptToCanvas(cv,locName,fullDateStr,rowHeight){
+var st=getGlobalPrintStyle(), W=384, headerH=40;
+rowHeight=rowHeight||60;
+var items=["大羊奶","中羊奶","小饅頭\n-黑糖","小饅頭\n-原味","大饅頭-\n桂圓核桃"];
+var H=20+36+30+headerH+items.length*rowHeight+110;
+cv.width=W; cv.height=H;
+var ctx=cv.getContext("2d");
+ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#000"; ctx.textBaseline="top";
+var y=20;
+ctx.textAlign="center";
+fitFont(ctx,fullDateStr,W-8,24,st.fontFamily,true);
+ctx.fillText(fullDateStr,W/2,y); y+=36;
+ctx.textAlign="left";
+fitFont(ctx,"站點："+locName,W-16,20,st.fontFamily,true);
+ctx.fillText("站點："+locName,8,y); y+=30;
+ctx.lineWidth=2; ctx.strokeStyle="#000";
+var startX=4,endX=W-4,tableW=endX-startX;
+var colW=[110,86,86,98],colX=[startX],cx=startX;
+colW.forEach(function(w){cx+=w;colX.push(cx);});
+colX[colX.length-1]=endX;
+ctx.strokeRect(startX,y,tableW,headerH);
+for(var i=1;i<colX.length-1;i++){ctx.beginPath();ctx.moveTo(colX[i],y);ctx.lineTo(colX[i],y+headerH);ctx.stroke();}
+ctx.font="bold 22px "+st.fontFamily; ctx.textBaseline="middle"; ctx.textAlign="center";
+["品項","進貨","退貨","盤點"].forEach(function(h,i){
+ctx.fillText(h,(colX[i]+colX[i+1])/2,y+headerH/2+2);
+});
+y+=headerH;
+items.forEach(function(text){
+ctx.strokeRect(startX,y,tableW,rowHeight);
+for(var i=1;i<colX.length-1;i++){ctx.beginPath();ctx.moveTo(colX[i],y);ctx.lineTo(colX[i],y+rowHeight);ctx.stroke();}
+ctx.textAlign="right"; ctx.textBaseline="middle";
+ctx.font="bold 22px "+st.fontFamily;
+var rightX=colX[1]-8,midY=y+rowHeight/2;
+if(text.indexOf("小饅頭")===0){
+ctx.fillText("小饅頭",rightX,midY-14);
+ctx.fillText(text.replace("小饅頭\n","").trim(),rightX,midY+14);
+}else if(text.indexOf("大饅頭")===0){
+ctx.fillText("大饅頭-",rightX,midY-14);
+ctx.fillText(text.replace("大饅頭-\n","").trim(),rightX,midY+14);
+}else if(text.length>3){
+ctx.fillText(text.substring(0,3),rightX,midY-14);
+ctx.fillText(text.substring(3),rightX,midY+14);
+}else{
+ctx.fillText(text,rightX,midY+2);
+}
+y+=rowHeight;
+});
+y+=30; ctx.textAlign="left"; ctx.textBaseline="top";
+ctx.font="bold 26px "+st.fontFamily;
+ctx.fillText("現場點收人：",8,y);
+return binarizeCanvas1Bit(cv,st.threshold);
+}
+
+function renderCalibrationSheetToCanvas(cv){
+var st=getGlobalPrintStyle(), W=384, H=590;
+cv.width=W; cv.height=H;
+var ctx=cv.getContext("2d");
+ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#000"; ctx.textBaseline="top";
+ctx.fillRect(0,0,W,2);
+for(var x=0;x<=W;x+=16){
+var is10=x%80===0,is5=x%40===0;
+ctx.fillRect(x===384?383:x,0,2,is10?18:(is5?12:6));
+if(is10&&x<380){
+ctx.font="bold 12px "+st.fontFamily; ctx.textAlign="left";
+ctx.fillText(x+"px",x+2,18);
+}
+}
+ctx.font="bold 12px "+st.fontFamily; ctx.textAlign="right";
+ctx.fillText("384px(48mm)",382,18);
+var y=38; ctx.fillRect(0,y,W,2); y+=8;
+ctx.textAlign="center";
+ctx.font="bold 22px "+st.fontFamily;
+ctx.fillText("",W/2,y); y+=30;
+ctx.font="bold 14px "+st.fontFamily;
+ctx.fillText("▼ X軸常用對齊座標：80px / 155px / 240px ▼",W/2,y); y+=20;
+[80,155,240].forEach(function(ax){
+ctx.fillRect(ax,y,2,12); ctx.textAlign="left";
+ctx.fillText(ax+"px",ax+4,y-2);
+});
+y+=18; ctx.fillRect(0,y,W,2); y+=10;
+var ladder=[
+[16,"16px: 五寮尖山羊乳 0123456789"],
+[20,"20px: 五寮尖山羊乳 王大明 2大1中"],
+[24,"24px: 土農-本會 2026-10-14"],
+[28,"28px(原LV1): 王大明 2大瓶"],
+[34,"34px: 2 大瓶, 1 中瓶"],
+[44,"44px: 王大明 "],
+[54,"54px(LV2): 大羊奶: 12"],
+[68,"68px(LV3): 大瓶 8"]
+];
+ctx.textAlign="left";
+ladder.forEach(function(it){
+ctx.font="bold "+it[0]+"px "+st.fontFamily;
+ctx.fillText(it[1],4,y); y+=it[0]+10;
+});
+y+=4;
+ctx.font="bold 16px "+st.fontFamily;
+ctx.fillText("線條粗細: 上1px / 中2px / 下4px",4,y); y+=22;
+ctx.fillRect(0,y,W,1); y+=8;
+ctx.fillRect(0,y,W,2); y+=8;
+ctx.fillRect(0,y,W,4);
+return binarizeCanvas1Bit(cv,st.threshold);
+}
+
+/* 配貨總清單（結合 POS 配貨列印） */
+function renderPickingToCanvas(cv){
+var st=getGlobalPrintStyle(), W=384;
+var sel=selectedOrders();
+var grouped={};
+sel.forEach(function(o){(grouped[o.loc]=grouped[o.loc]||[]).push(o);});
+var locs=Object.keys(grouped);
+var rowH=34, H=16+34+30+10;
+locs.forEach(function(loc){ H+=36+grouped[loc].length*rowH+34;});
+H+=70;
+if(!sel.length) H=220;
+cv.width=W; cv.height=H;
+var ctx=cv.getContext("2d");
+ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
+ctx.fillStyle="#000"; ctx.textBaseline="top";
+var y=14;
+ctx.textAlign="center";
+ctx.font="bold 28px "+st.fontFamily;
+ctx.fillText("五寮尖 配貨總清單",W/2,y); y+=38;
+ctx.font="bold 20px "+st.fontFamily;
+ctx.fillText(todayStr(),W/2,y); y+=30;
+ctx.fillRect(0,y,W,2); y+=10;
+ctx.textAlign="left";
+if(!sel.length){
+ctx.font="bold 22px "+st.fontFamily;
+ctx.fillText("（尚無勾選訂單）",8,y);
+return binarizeCanvas1Bit(cv,st.threshold);
+}
+locs.forEach(function(loc){
+var orders=grouped[loc], t=totalsOf(orders);
+ctx.font="bold 24px "+st.fontFamily;
+fitFont(ctx,"",W-12,24,st.fontFamily,true);
+ctx.fillText("",6,y); y+=36;
+orders.forEach(function(o){
+ctx.strokeStyle="#000"; ctx.lineWidth=2;
+ctx.strokeRect(8,y+4,20,20);
+ctx.font="bold 22px "+st.fontFamily;
+fitFont(ctx,o.name,150,22,st.fontFamily,true);
+ctx.fillText(o.name,38,y);
+var q=[o.lQty>0?o.lQty+"大":"",o.mQty>0?o.mQty+"中":""].filter(Boolean).join(" ");
+ctx.textAlign="right";
+ctx.fillText(q,W-8,y);
+ctx.textAlign="left";
+y+=rowH;
+if(o.note){
+ctx.font="bold 18px "+st.fontFamily;
+ctx.fillText("",38,y-6);
+y+=22;
+}
+});
+ctx.font="bold 20px "+st.fontFamily;
+ctx.fillText("小計："+t.count+"筆 大"+t.L+" 中"+t.M,8,y); y+=30;
+ctx.fillRect(0,y,W,1); y+=8;
+});
+var gt=totalsOf(sel);
+ctx.font="bold 26px "+st.fontFamily;
+ctx.fillText("總計：大羊奶 "+gt.L+" 瓶",8,y); y+=36;
+ctx.fillText("總計：中羊奶 "+gt.M+" 瓶",8,y);
+return binarizeCanvas1Bit(cv,st.threshold);
+}
+
+function renderPicking(){
+var sel=selectedOrders(), t=totalsOf(sel);
+$("pickSummary").innerHTML = sel.length
+? '<span class="amber" style="font-size:16px;font-weight:800">已勾選 '+t.count+' 筆 · 大瓶 '+t.L+' · 中瓶 '+t.M+'</span>'
+: '<span class="muted">尚無勾選訂單，請先到「預購作業」勾選。</span>';
+var grouped={};
+sel.forEach(function(o){(grouped[o.loc]=grouped[o.loc]||[]).push(o);});
+var html='<table class="pick"><tr><th>站點</th><th class="num">筆數</th><th class="num">大瓶</th><th class="num">中瓶</th></tr>';
+Object.keys(grouped).forEach(function(loc){
+var lt=totalsOf(grouped[loc]);
+html+="<tr><td>"+esc(loc)+'</td><td class="num">'+lt.count+'</td><td class="num">'+lt.L+'</td><td class="num">'+lt.M+"</td></tr>";
+});
+html+='<tr><td><b>總計</b></td><td class="num">'+t.count+'</td><td class="num">'+t.L+'</td><td class="num">'+t.M+"</td></tr></table>";
+$("pickTableWrap").innerHTML = sel.length?html:"";
+renderPickingToCanvas($("previewCanvasPicking"));
+}
+
+function renderAllPreviews(){
+var sample={loc:"三峽農會-本會",date:todayStr(),name:"王大明",lQty:2,mQty:1,
+note:($("manualNote").value.trim()||"阿順通知")};
+renderStickerToCanvas($("previewCanvasSticker"),sample);
+renderStationReceiptToCanvas($("previewCanvasReceipt"),"三峽農會-本會",todayStr()+" (星期"+["日","一","二","三","四","五","六"][new Date().getDay()]+")",[
+{name:"王大明",lQty:2,mQty:1,note:"阿順通知"},
+{name:"陳小華",lQty:1,mQty:0,note:"每週預購"},
+{name:"林班長",lQty:0,mQty:3,note:""}
+]);
+renderTemporaryReceiptToCanvas($("previewCanvasTempReceipt"),"三峽農會-碧萃",
+"115 年 月 日 ()",getGlobalPrintStyle().tempRowH);
+renderCalibrationSheetToCanvas($("previewCanvasCalibration"));
+}
+</script>
+
+<script>
+/* ===== 藍牙連線（實證寫法：Quick 名稱篩選優先） =====
+實測 log：All(acceptAllDevices+3UUID) 在 Bluefy 回錯誤 String=2；
+Quick(filters Printer/XP + 3UUID) 成功選到 Printer001，FF02 write 成功出紙。
+因此 acceptAllDevices 只放最後保底。 */
 var OPTIONAL_SERVICES=[
 "000018f0-0000-1000-8000-00805f9b34fb",
 "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
 "49535343-fe7d-4ae5-8fa9-9fafd205e455"
 ];
-var device=null,server=null,writeChar=null;
-function $(id){return document.getElementById(id)}
-function log(m){var el=$("log");el.textContent+=(el.textContent?"\n":"")+m;el.scrollTop=el.scrollHeight}
+var bluetoothDevice=null, printerCharacteristic=null, printing=false;
+var BLE_CHUNK=120;
+
+function log(msg,type){
+var el=$("logConsole");
+var time=new Date().toLocaleTimeString("zh-TW",{hour12:false});
+var cls=type==="err"?"err":(type==="ok"?"ok":"");
+el.innerHTML='<div class="'+cls+'">['+time+"] "+esc(msg)+"</div>"+el.innerHTML;
+}
 function errDetail(e){
-  var parts=[];
-  try{parts.push("name="+(e&&e.name!==undefined?e.name:"(無)"))}catch(_){}
-  try{parts.push("message="+(e&&e.message!==undefined?e.message:"(無)"))}catch(_){}
-  try{parts.push("code="+(e&&e.code!==undefined?e.code:"(無)"))}catch(_){}
-  try{parts.push("String="+String(e))}catch(_){}
-  try{parts.push("JSON="+JSON.stringify(e))}catch(_){parts.push("JSON=(無法序列化)")}
-  return parts.join(" | ");
+if(!e) return "(無錯誤物件)";
+return "name="+(e.name||"(無)")+" | message="+(e.message||"(無)")+" | code="+(e.code==null?"(無)":e.code)+" | String="+String(e);
 }
 function isUserCancel(e){
-  var t=((e&&e.name)||"")+" "+((e&&e.message)||"");
-  return /cancel/i.test(t)||(e&&e.name==="AbortError");
+var t=((e&&e.name)||"")+" "+((e&&e.message)||"");
+return /cancel/i.test(t)||(e&&e.name==="AbortError");
 }
-function propsStr(p){
-  var a=[];
-  ["read","write","writeWithoutResponse","notify","indicate"].forEach(function(k){if(p[k])a.push(k)});
-  return a.join(",")||"-";
+function setConn(state,text){
+var b=$("connBtn");
+b.className=state||"";
+b.textContent=text;
 }
-async function envCheck(){
-  log("=== 環境檢查 ===");
-  log("secureContext="+window.isSecureContext+" protocol="+location.protocol+" host="+location.host);
-  log("navigator.bluetooth 存在="+!!navigator.bluetooth);
-  log("UA 是否 Bluefy="+/Bluefy/i.test(navigator.userAgent));
-  log("UA："+navigator.userAgent);
-  if(navigator.bluetooth&&navigator.bluetooth.getAvailability){
-    try{log("getAvailability() = "+(await navigator.bluetooth.getAvailability()))}
-    catch(e){log("getAvailability() 失敗："+errDetail(e))}
-  }else log("getAvailability 不支援（此瀏覽器無此 API）");
-  if(!window.isSecureContext)log("⚠️ 不是安全環境（需 HTTPS），Web Bluetooth 無法使用");
-  if(!navigator.bluetooth)log("⚠️ 無 Web Bluetooth：請用 Bluefy 開啟此 HTTPS 頁面");
+function bleStrategies(){
+return [
+{name:"Quick 快速配對 filters Printer/XP + optionalServices(3 UUID)",
+opts:{filters:[{namePrefix:"Printer"},{namePrefix:"XP"}],optionalServices:OPTIONAL_SERVICES}},
+{name:"擴充名稱篩選 Q90/BT/Xprinter + optionalServices(3 UUID)",
+opts:{filters:[{namePrefix:"Q90"},{namePrefix:"BT"},{namePrefix:"Xprinter"}],optionalServices:OPTIONAL_SERVICES}},
+{name:"保底 acceptAllDevices（Bluefy 實測回錯誤 2，僅最後嘗試）",
+opts:{acceptAllDevices:true,optionalServices:OPTIONAL_SERVICES}}
+];
 }
-function strategies(){
-  return [
-    {key:"A",name:"Quick 快速配對 filters Printer/XP + optionalServices(3 UUID)",
-     opts:{filters:[{namePrefix:"Printer"},{namePrefix:"XP"}],
-           optionalServices:OPTIONAL_SERVICES}},
-    {key:"B",name:"All 搜尋全部 acceptAllDevices + optionalServices(3 UUID)",
-     opts:{acceptAllDevices:true,optionalServices:OPTIONAL_SERVICES}},
-    {key:"C",name:"保底 acceptAllDevices 無 optionalServices",
-     opts:{acceptAllDevices:true}}
-  ];
+async function connectPrinter(){
+if(printerCharacteristic && bluetoothDevice && bluetoothDevice.gatt && bluetoothDevice.gatt.connected){
+log("印表機已連線："+(bluetoothDevice.name||"Printer001"),"ok");
+return true;
 }
-async function discover(srv){
-  var services=[];
-  try{
-    services=await srv.getPrimaryServices();
-    log("getPrimaryServices 回傳 "+services.length+" 個服務");
-  }catch(e){log("getPrimaryServices 失敗："+errDetail(e)+"，改逐一 getPrimaryService…")}
-  if(!services.length){
-    for(var i=0;i<OPTIONAL_SERVICES.length;i++){
-      try{
-        var svc=await srv.getPrimaryService(OPTIONAL_SERVICES[i]);
-        log("getPrimaryService 找到："+svc.uuid);
-        services.push(svc);
-      }catch(e){log("getPrimaryService "+OPTIONAL_SERVICES[i]+" 無："+errDetail(e))}
-    }
-  }
-  var writables=[];
-  for(var s=0;s<services.length;s++){
-    log("服務 "+services[s].uuid);
-    var chars=[];
-    try{chars=await services[s].getCharacteristics()}
-    catch(e){log(" （讀取特徵失敗："+errDetail(e)+"）");continue}
-    for(var c=0;c<chars.length;c++){
-      log(" 特徵 "+chars[c].uuid+" ["+propsStr(chars[c].properties)+"]");
-      if(chars[c].properties.write||chars[c].properties.writeWithoutResponse)writables.push(chars[c]);
-    }
-  }
-  return writables;
+if(!navigator.bluetooth){
+log("navigator.bluetooth 不存在：請用 Bluefy 開啟 HTTPS 網址（Safari/CodePen 預覽框不支援）","err");
+alert("此瀏覽器無 Web Bluetooth，請用 Bluefy 直接開 GitHub Pages 網址。");
+switchTab(4,"連線機台");
+return false;
 }
-async function tryStrategy(st){
-  if(!navigator.bluetooth){log("⚠️ 無 navigator.bluetooth，請用 Bluefy 開 HTTPS 頁面");return false}
-  log("--- requestDevice "+st.name+" …");
-  try{
-    device=await navigator.bluetooth.requestDevice(st.opts);
-  }catch(e){
-    log(st.name+" 失敗："+errDetail(e));
-    if(isUserCancel(e))log("（偵測為使用者取消選擇）");
-    return false;
-  }
-  log(st.name+" 成功，已選裝置："+(device.name||"(無名稱)")+" id="+device.id);
-  device.addEventListener("gattserverdisconnected",function(){
-    log("裝置已斷線。");writeChar=null;server=null;
-    $("btnTest").disabled=true;$("btnDisc").disabled=true;
-  });
-  try{
-    log("GATT connect…");
-    server=await device.gatt.connect();
-    log("GATT 已連線，列服務與特徵…");
-    var writables=await discover(server);
-    if(!writables.length){
-      log("⚠️ 找不到可寫入特徵（可能為傳統藍牙 SPP 非 BLE，或服務不在清單）。請複製 log 回報。");
-      return true;
-    }
-    writeChar=null;
-    for(var w=0;w<writables.length;w++){if(writables[w].properties.write){writeChar=writables[w];break}}
-    if(!writeChar)writeChar=writables[0];
-    log("✅ 選用寫入特徵："+writeChar.uuid+"（"+(writeChar.properties.write?"write":"writeWithoutResponse")+"）");
-    log("連線成功！可按「⑥ ASCII 測試列印」。");
-    $("btnTest").disabled=false;$("btnDisc").disabled=false;
-    return true;
-  }catch(e){
-    log("GATT/服務探索失敗："+errDetail(e));
-    return true;
-  }
+setConn("busy","🟡 連線中…");
+log("環境：secureContext="+window.isSecureContext+" protocol="+location.protocol+" host="+location.host+" BluefyUA="+/Bluefy/i.test(navigator.userAgent));
+var strategies=bleStrategies(), device=null, lastErr=null;
+for(var i=0;i<strategies.length;i++){
+log("--- requestDevice "+strategies[i].name+" …");
+try{
+device=await navigator.bluetooth.requestDevice(strategies[i].opts);
+log(strategies[i].name+" 成功，已選裝置："+(device.name||"(無名稱)"),"ok");
+break;
+}catch(e){
+lastErr=e;
+log(strategies[i].name+" 失敗："+errDetail(e),"err");
+if(isUserCancel(e)){ log("偵測為使用者取消，停止嘗試。"); break;}
 }
-$("btnEnv").addEventListener("click",envCheck);
-$("btnA").addEventListener("click",function(){tryStrategy(strategies()[0])});
-$("btnB").addEventListener("click",function(){tryStrategy(strategies()[1])});
-$("btnC").addEventListener("click",function(){tryStrategy(strategies()[2])});
-$("btnAuto").addEventListener("click",async function(){
-  await envCheck();
-  var list=strategies();
-  for(var i=0;i<list.length;i++){
-    var ok=await tryStrategy(list[i]);
-    if(ok){log("自動嘗試結束："+list[i].name+" 已選到裝置。");return}
-    if(i<list.length-1)log("自動改用下一策略…");
-  }
-  log("三種策略皆失敗。請確認：印表機開機、Bluefy 藍牙權限開啟、未被系統藍牙佔用、HTTPS+Bluefy。若清單看不到印表機，可能是傳統藍牙 SPP 非 BLE。請複製 log 回報。");
+}
+if(!device){
+setConn("","🔴 未連線 · 點我連線");
+log("連線失敗。請確認：印表機開機、Bluefy 藍牙權限開啟、未被系統藍牙佔用、用 Bluefy 直接開 HTTPS 網址（不要 CodePen）。","err");
+return false;
+}
+bluetoothDevice=device;
+device.addEventListener("gattserverdisconnected",function(){
+printerCharacteristic=null;
+setConn("","🔴 已斷線 · 點我連線");
+log("⚠️ 藍牙印表機已斷線","err");
 });
-$("btnTest").addEventListener("click",async function(){
-  if(!writeChar){log("尚未連線，無法測試列印");return}
-  var lines=["XP-Q90EC TEST","------------------------------","Bluetooth OK","BLE diagnostic page","58mm / 384 dots","",new Date().toLocaleString(),"------------------------------",""];
-  var bytes=[0x1B,0x40,0x1B,0x61,0x01];
-  lines.join("\n").split("").forEach(function(ch){bytes.push(ch.charCodeAt(0)&0x7F)});
-  bytes.push(0x0A,0x0A,0x0A,0x0A,0x1D,0x56,0x42,0x00);
-  var data=new Uint8Array(bytes),chunk=120;
-  try{
-    log("送出 ASCII 測試列印："+data.length+" bytes");
-    for(var off=0;off<data.length;off+=chunk){
-      var part=data.slice(off,Math.min(off+chunk,data.length));
-      if(writeChar.properties.write){
-        if(writeChar.writeValueWithResponse)await writeChar.writeValueWithResponse(part);
-        else await writeChar.writeValue(part);
-      }else{
-        await writeChar.writeValueWithoutResponse(part);
-        await new Promise(function(r){setTimeout(r,5)});
-      }
-    }
-    log("測試列印送出完成，請看印表機是否出紙。");
-  }catch(e){log("測試列印失敗："+errDetail(e))}
+try{
+log("GATT connect…");
+var server=await device.gatt.connect();
+log("GATT 已連線，列服務與特徵…");
+var services=[];
+try{
+services=await server.getPrimaryServices();
+log("getPrimaryServices 回傳 "+services.length+" 個服務");
+}catch(e){ log("getPrimaryServices 失敗："+errDetail(e)+"，改逐一嘗試","err");}
+if(!services.length){
+for(var s=0;s<OPTIONAL_SERVICES.length;s++){
+try{ services.push(await server.getPrimaryService(OPTIONAL_SERVICES[s]));}
+catch(e){ log("getPrimaryService "+OPTIONAL_SERVICES[s]+" 無");}
+}
+}
+var writables=[];
+for(var a=0;a<services.length;a++){
+log("服務 "+services[a].uuid.toUpperCase());
+var chars=[];
+try{ chars=await services[a].getCharacteristics();}
+catch(e){ log(" （讀取特徵失敗："+errDetail(e)+"）","err"); continue;}
+for(var c=0;c<chars.length;c++){
+var p=chars[c].properties, props=[];
+["read","write","writeWithoutResponse","notify","indicate"].forEach(function(k){if(p[k])props.push(k);});
+log(" 特徵 "+chars[c].uuid.toUpperCase()+" ["+props.join(",")+"]");
+if(p.write||p.writeWithoutResponse) writables.push(chars[c]);
+}
+}
+if(!writables.length) throw new Error("找不到可寫入的藍牙特徵值");
+/* FF02 優先（實證出紙特徵），其次第一個 write，再 writeWithoutResponse */
+printerCharacteristic=null;
+for(var w=0;w<writables.length;w++){
+if(writables[w].uuid.toLowerCase().indexOf("ff02")!==-1){ printerCharacteristic=writables[w]; break;}
+}
+if(!printerCharacteristic){
+for(var w2=0;w2<writables.length;w2++){
+if(writables[w2].properties.write){ printerCharacteristic=writables[w2]; break;}
+}
+}
+if(!printerCharacteristic) printerCharacteristic=writables[0];
+log("✅ 選用寫入特徵："+printerCharacteristic.uuid.toUpperCase()
++"（"+(printerCharacteristic.properties.write?"write":"writeWithoutResponse")+"）","ok");
+setConn("on","🟢 已連線 "+(device.name||"印表機"));
+log("✅ 藍牙連線成功！可以列印。","ok");
+return true;
+}catch(e){
+printerCharacteristic=null;
+setConn("","🔴 未連線 · 點我連線");
+log("GATT/服務探索失敗："+errDetail(e),"err");
+return false;
+}
+}
+function disconnectPrinter(){
+if(bluetoothDevice&&bluetoothDevice.gatt&&bluetoothDevice.gatt.connected) bluetoothDevice.gatt.disconnect();
+printerCharacteristic=null;
+setConn("","🔴 未連線 · 點我連線");
+log("已中斷連線。");
+}
+function copyLog(){
+var text=$("logConsole").innerText;
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(function(){log("（log 已複製）","ok");},
+function(){log("複製失敗，請長按 log 全選複製","err");});
+}else log("複製失敗，請長按 log 全選複製","err");
+}
+
+/* ===== GS v 0 整張封包 + 傳輸 ===== */
+function compileCanvasToSingleGSv0Packet(canvas){
+var W=canvas.width,H=canvas.height,bytesPerRow=W/8;
+var img=canvas.getContext("2d").getImageData(0,0,W,H).data;
+var packet=new Uint8Array(2+8+bytesPerRow*H+8);
+var off=0;
+packet[off++]=0x1B; packet[off++]=0x40;
+packet[off++]=0x1D; packet[off++]=0x76; packet[off++]=0x30; packet[off++]=0x00;
+packet[off++]=bytesPerRow&0xFF; packet[off++]=(bytesPerRow>>8)&0xFF;
+packet[off++]=H&0xFF; packet[off++]=(H>>8)&0xFF;
+for(var y=0;y<H;y++){
+for(var bx=0;bx<bytesPerRow;bx++){
+var byte=0;
+for(var bit=0;bit<8;bit++){
+var x=bx*8+bit, idx=(y*W+x)*4;
+if(img[idx]<128) byte|=(1<<(7-bit));
+}
+packet[off++]=byte;
+}
+}
+packet[off++]=0x0A; packet[off++]=0x0A; packet[off++]=0x0A; packet[off++]=0x0A;
+packet[off++]=0x1D; packet[off++]=0x56; packet[off++]=0x42; packet[off++]=0x00;
+return packet;
+}
+function setProgress(pct,text){
+$("txBar").style.width=pct+"%";
+$("txProgressText").innerText=text;
+}
+async function sendPacketFast(packet){
+if(!printerCharacteristic){
+var ok=await connectPrinter();
+if(!ok) return false;
+}
+var total=packet.length;
+try{
+for(var i=0;i<total;i+=BLE_CHUNK){
+var chunk=packet.slice(i,Math.min(i+BLE_CHUNK,total));
+if(printerCharacteristic.properties.write){
+if(printerCharacteristic.writeValueWithResponse)
+await printerCharacteristic.writeValueWithResponse(chunk);
+else
+await printerCharacteristic.writeValue(chunk);
+}else{
+await printerCharacteristic.writeValueWithoutResponse(chunk);
+await new Promise(function(r){setTimeout(r,5);});
+}
+if(i%(BLE_CHUNK*8)===0){
+var pct=Math.round(i/total*100);
+setProgress(pct,"傳輸中 "+pct+"%");
+}
+}
+setProgress(100,"100% 完成");
+return true;
+}catch(e){
+setProgress(0,"傳輸錯誤");
+log("傳輸失敗: "+errDetail(e),"err");
+return false;
+}
+}
+async function printCanvas(canvas,label){
+if(printing){ log("列印進行中，請稍候…"); return false;}
+printing=true;
+try{
+var packet=compileCanvasToSingleGSv0Packet(canvas);
+log("開始列印("+canvas.width+"x"+canvas.height+"px, "+packet.length+" bytes)...");
+var ok=await sendPacketFast(packet);
+if(ok) log("✅列印完成！","ok");
+return ok;
+}finally{ printing=false;}
+}
+async function testPrintCurrentCanvas(canvasId,title){
+renderAllPreviews();
+await printCanvas($(canvasId),title);
+}
+async function testPrintAscii(){
+if(printing) return;
+printing=true;
+try{
+var lines=["XP-Q90EC TEST","------------------------------","Bluetooth OK",
+"Preorder print ready","58mm / 384 dots","",new Date().toLocaleString(),
+"------------------------------",""];
+var bytes=[0x1B,0x40,0x1B,0x61,0x01];
+lines.join("\n").split("").forEach(function(ch){bytes.push(ch.charCodeAt(0)&0x7F);});
+bytes.push(0x0A,0x0A,0x0A,0x0A,0x1D,0x56,0x42,0x00);
+log("送出 ASCII 測試列印："+bytes.length+" bytes");
+if(await sendPacketFast(new Uint8Array(bytes)))
+log("測試列印送出完成，請看印表機是否出紙。","ok");
+}finally{ printing=false;}
+}
+
+/* ===== 列印動作 ===== */
+async function printSingleStickerRaster(id){
+var order=orderQueue.find(function(o){return o.id===id;});
+if(!order) return;
+var cv=document.createElement("canvas");
+renderStickerToCanvas(cv,order);
+if(await printCanvas(cv,"便貼 "+order.name)){
+printedStickerIds[id]=true; renderQueueList();
+}
+}
+async function printGroupLabelsRaster(loc){
+var toPrint=orderQueue.filter(function(o){return o.loc===loc&&o.selected;});
+if(!toPrint.length) return alert("該站點目前沒有勾選任何客戶！");
+var remain=toPrint.filter(function(o){return!printedStickerIds[o.id];});
+if(!remain.length){
+if(!confirm("本站便貼都印過了，要全部重印嗎？")) return;
+toPrint.forEach(function(o){delete printedStickerIds[o.id];});
+remain=toPrint;
+}else if(remain.length<toPrint.length){
+log("續印模式：跳過已印 "+(toPrint.length-remain.length)+" 張，剩 "+remain.length+" 張");
+}
+if(printing) return;
+printing=true;
+try{
+log("開始批次印製便貼，共 "+remain.length+" 張...");
+var cv=document.createElement("canvas");
+for(var i=0;i<remain.length;i++){
+renderStickerToCanvas(cv,remain[i]);
+var packet=compileCanvasToSingleGSv0Packet(cv);
+log("正在印製 ("+(i+1)+"/"+remain.length+")："+remain[i].name);
+setProgress(Math.round(i/remain.length*100),"便貼 "+(i+1)+"/"+remain.length);
+var ok=await sendPacketFast(packet);
+if(!ok){
+log("批次中斷，已印 "+i+" 張。修好後再按一次會自動續印剩下的。","err");
+renderQueueList();
+return;
+}
+printedStickerIds[remain[i].id]=true;
+await new Promise(function(r){setTimeout(r,180);});
+}
+setProgress(100,"便貼完成");
+log("✅共 "+remain.length+" 張便貼全部列印完成！","ok");
+renderQueueList();
+}finally{ printing=false;}
+}
+async function printPickingList(){
+renderPicking();
+if(!selectedOrders().length) return alert("尚無勾選訂單，請先勾選要配貨的訂單。");
+await printCanvas($("previewCanvasPicking"),"配貨總清單");
+}
+
+/* ===== 出貨單 Modal ===== */
+function openReceiptModal(loc){
+currentReceiptLoc=loc;
+var toPrint=orderQueue.filter(function(o){return o.loc===loc&&o.selected;});
+var t=totalsOf(toPrint);
+$("modalLoc").innerText=loc;
+$("modalTotals").innerText="共 "+t.count+" 筆 ｜ 大瓶 "+t.L+" ＋ 中瓶 "+t.M;
+var tmrw=new Date(); tmrw.setDate(tmrw.getDate()+1);
+$("modalDate").value=tmrw.getFullYear()+"-"+String(tmrw.getMonth()+1).padStart(2,"0")+"-"+String(tmrw.getDate()).padStart(2,"0");
+$("blankDateCheckbox").checked=false;
+document.querySelector('input[name="receiptType"][value="preorder"]').checked=true;
+updateModalReceiptPreview();
+$("receiptModal").classList.add("show");
+}
+function closeReceiptModal(){ $("receiptModal").classList.remove("show");}
+function updateModalReceiptPreview(){
+var type=document.querySelector('input[name="receiptType"]:checked').value;
+var blank=$("blankDateCheckbox").checked;
+var dateVal=$("modalDate").value;
+var days=["日","一","二","三","四","五","六"];
+var fullDateStr=blank
+? "115 年 月 日 ()"
+: dateVal+" (星期"+days[new Date(dateVal+"T00:00:00").getDay()]+")";
+var toPrint=orderQueue.filter(function(o){return o.loc===currentReceiptLoc&&o.selected;});
+if(type==="preorder")
+renderStationReceiptToCanvas($("modalReceiptCanvas"),currentReceiptLoc,fullDateStr,toPrint);
+else
+renderTemporaryReceiptToCanvas($("modalReceiptCanvas"),currentReceiptLoc,fullDateStr,getGlobalPrintStyle().tempRowH);
+}
+async function printStationReceiptRaster(){
+var btn=$("btnConfirmPrintReceipt");
+btn.disabled=true;
+try{
+updateModalReceiptPreview();
+if(await printCanvas($("modalReceiptCanvas"),"站點出貨單 "+currentReceiptLoc))
+closeReceiptModal();
+}finally{ btn.disabled=false;}
+}
+
+/* ===== 初始化 ===== */
+window.addEventListener("DOMContentLoaded",function(){
+$("manualDate").value=todayStr();
+updateManualLocRadios();
+renderQueueList();
+renderAllPreviews();
+log("預購訂單列印工作台就緒。按右上「連線」或任一列印鈕，選 Printer001 即可。");
+if(IS_DEMO) log("（預覽版：假資料，不連雲端）");
 });
-$("btnDisc").addEventListener("click",function(){
-  if(device&&device.gatt&&device.gatt.connected)device.gatt.disconnect();
-  log("已要求斷線。");
-});
-$("btnCopy").addEventListener("click",async function(){
-  try{await navigator.clipboard.writeText($("log").textContent);log("（log 已複製）")}
-  catch(e){log("複製失敗，請長按 log 全選複製："+errDetail(e))}
-});
-$("btnClear").addEventListener("click",function(){$("log").textContent=""});
-log("診斷頁就緒。先按「① 環境檢查」，或按「⑤ 自動依序嘗試」（成功案例對照版：3 UUID、Quick→All→保底、chunk 120）。");
 </script>
 </body>
 </html>
